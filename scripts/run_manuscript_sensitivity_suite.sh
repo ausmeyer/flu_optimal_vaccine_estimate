@@ -31,7 +31,7 @@ run_analysis() {
 echo "Running manuscript sensitivities with N_DRAWS=${N_DRAWS}"
 echo "Existing completed analyses will be skipped: ${SKIP_EXISTING}"
 if is_true "${SKIP_EXISTING}"; then
-  echo "Warning: SKIP_EXISTING=true is an unchecked development shortcut; canonical runs set it to false."
+  echo "Warning: SKIP_EXISTING=true does not validate cached inputs; canonical runs set it to false."
 fi
 echo "Per-analysis exploratory figures will be written: ${WRITE_ANALYSIS_FIGURES}"
 
@@ -183,6 +183,10 @@ Rscript scripts/run_gam_held_out_validation.R
 
 Rscript scripts/audit_gam_fit_diagnostics.R
 Rscript scripts/audit_monte_carlo_precision.R
+Rscript scripts/check_historical_vaccination_adjustment.R
+Rscript scripts/run_historical_vaccination_sensitivity.R
+Rscript scripts/run_season_matched_ve_sensitivity.R
+Rscript scripts/check_season_matched_ve.R
 Rscript scripts/summarise_robustness_results.R
 
 echo "Manuscript sensitivity suite complete."

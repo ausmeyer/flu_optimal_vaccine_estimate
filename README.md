@@ -1,6 +1,6 @@
 # Optimal timing of influenza vaccination
 
-Estimates the MMWR week that maximizes expected direct influenza vaccine protection by state and age group, conditional on receiving one dose during the season. The model does not represent uptake, missed opportunities, transmission, or campaign logistics.
+Estimates the MMWR week that maximizes expected direct influenza vaccine protection by state and age group, conditional on receiving one dose during the season. A sensitivity analysis adjusts historical illness curves for observed vaccination uptake. The model does not predict changes in uptake, missed opportunities, transmission, or campaign logistics.
 
 ## Reproduce the publication analysis
 
@@ -35,7 +35,7 @@ normalization script, along with an explicit primary-source correction to the
 2015/16 overall confidence interval. The pipeline does not rely on a downloaded
 data snapshot stored in the repository.
 
-For local development only, an existing set of downloaded inputs can be reused:
+To reuse previously downloaded inputs:
 
 ```sh
 REFRESH_INPUTS=false scripts/run_publication_pipeline.sh
@@ -57,6 +57,36 @@ vaccine-protection draws as the primary analysis. Only the added epidemic
 timing shift is removed. Its results are included in the robustness summary
 and Figure 4, and publication validation checks its configuration and pairing
 with the primary analysis.
+
+The suite also includes historical-vaccination adjustment and season-matched VE,
+each evaluated with national all-age ILI and ILI+. These four analyses run through
+the same publication workflow and enter the standard robustness summary and
+Figure 4. Their results are under `outputs/sensitivity/historical_adjusted_ili/`,
+`historical_adjusted_ili_plus/`, `season_matched_ili/`, and `season_matched_ili_plus/`.
+Paired burden draws and validation records are under `outputs/diagnostics/`.
+
+`scripts/prepare_vaccination_coverage.R` retrieves CDC FluVaxView final monthly
+coverage for all 12 included seasons, including 2025/26. Missing state curves
+use their same-season HHS region when the state has no May estimate. Suppressed
+months remain missing. The source snapshot is stored in `data/raw/`, normalized
+coverage in `data/processed/`, and every geographic replacement is recorded in
+`outputs/diagnostics/vaccination_coverage/`. Historical protection incorporates
+the season's VE estimate and confidence interval, vaccination cohorts, the immune
+lag, and waning. The adjusted and baseline analyses share the primary simulation
+draws. The separate season-matched sensitivity uses unadjusted burden and pairs
+the VE uncertainty quantile with the epidemic season's estimate and interval.
+
+To regenerate the paired sensitivities from existing primary and ILI+ results:
+
+```sh
+Rscript scripts/prepare_vaccination_coverage.R
+Rscript scripts/check_historical_vaccination_adjustment.R
+Rscript scripts/run_historical_vaccination_sensitivity.R
+Rscript scripts/run_season_matched_ve_sensitivity.R
+Rscript scripts/check_season_matched_ve.R
+Rscript scripts/summarise_robustness_results.R
+Rscript scripts/build_robustness_figure.R
+```
 
 Fitted-model cache names fingerprint the modeled surveillance input and the
 direct GAM-fitting implementation. Cache reuse is an execution optimization;
@@ -90,7 +120,8 @@ estimates enter only the all-age pool. The 2024/25 input uses the final
 Chung et al. report (33%, 95% CI 24–41; DOI 10.1093/cid/ciag437).
 The 2023/24 youngest source stratum is
 8 months–8 years, an explicit proxy for the historical 6 months–8 years pool.
-VE remains sampled independently of epidemic season; burden-restricted
+VE remains sampled independently of epidemic season in the primary analysis;
+the season-matched sensitivity pairs them explicitly. Burden-restricted
 sensitivities retain the same all-age VE pool. Population weights use the
 2025 Census vintage, and maps use 2024 Census boundaries. Candidate vaccination
 dates are MMWR weeks 36 through 52 and 1 through 12.
@@ -141,8 +172,9 @@ compiles the manuscript or supplement.
 
 Downloaded inputs, fitted models, generated outputs, and local working
 materials are intentionally not version-controlled. A fresh clone retains only
-the analysis code, source bibliography, dependency declaration, documentation, and empty directory
-skeleton. Public CDC and Census records can be revised. A future run therefore
+the analysis code, source bibliography, dependency declaration, license, and documentation.
+The pipeline creates its input, model, and output directories when needed.
+Public CDC and Census records can be revised. A future run therefore
 executes the same prespecified code on the records served at that time, and its
 numerical results can change if a source changes. The generated validation
 record and per-analysis manifests identify the files used for each run.

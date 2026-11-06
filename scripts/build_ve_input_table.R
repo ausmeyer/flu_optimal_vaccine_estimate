@@ -70,7 +70,7 @@ table_lines <- c(
   "\\footnotesize",
   "The all-age analyses sampled 12 season-specific estimates; each age-specific analysis sampled 10. Dashes indicate estimates not used in that pool. All rows concern medically attended influenza A or B. The 2024/25 row is a final U.S. Flu VE Network outpatient estimate; the 2025/26 row is preliminary.\\\\[4pt]",
   "Age headings identify the VE pools. Model ages 0--4, 5--24, and 25--49 years use the first three age-specific pools, respectively; model ages 50--64 and $\\geq$65 years use matching pools. For 2010/11, the 6 months--8 years estimate comes from the combined-age result in the article text, and the published 9--49 years estimate supplies both the 9--17 and 18--49 years pools. For 2023/24, the youngest source group is 8 months--8 years. The recent all-age estimates also begin at age 8 months.\\\\[4pt]",
-  "For 2015/16, the overall confidence interval is taken from Jackson and colleagues (41--55\\%); the archived CDC page gives a conflicting interval of 43--55\\%. The age-specific values for that season come from the archived CDC table. The companion CSV records the exact source URL, source age group, table location, and publication status for every estimate.",
+  "For 2015/16, the overall confidence interval is taken from Jackson and colleagues (41--55\\%); the archived CDC page gives a conflicting interval of 43--55\\%. The age-specific values for that season come from the archived CDC table.",
   "\\end{minipage}",
   "\\end{table}"
 )

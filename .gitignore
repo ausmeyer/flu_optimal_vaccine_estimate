@@ -1,27 +1,18 @@
-# OS / editor
+# Version only the reproducible analysis source and its documentation.
+/*
+!/.gitignore
+!/LICENSE
+!/README.md
+!/requirements.R
+!/R/
+!/scripts/
+!/references/
+
+# OS / editor files are excluded within source directories too.
 .DS_Store
 .Rhistory
 .RData
 .Renviron
 .Rproj.user/
 *.Rproj
-/tmp/
-
-# Local working material
-/archive/
-/docs/
-/manuscript/
-/literature/
 Rplots.pdf
-
-# Downloaded and generated artifacts (keep empty directory structure)
-/data/raw/*
-!data/raw/.gitkeep
-/data/processed/*
-!data/processed/.gitkeep
-/data/manual/
-/models/*
-!models/.gitkeep
-
-/outputs/*
-!outputs/.gitkeep

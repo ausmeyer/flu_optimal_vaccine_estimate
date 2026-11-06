@@ -93,6 +93,7 @@ if is_true "${REFRESH_INPUTS}"; then
   Rscript scripts/scrape_cdc_ve_estimates.R
   Rscript scripts/normalize_cdc_ve_estimates.R
   Rscript scripts/update_state_boundaries.R
+  REDOWNLOAD_VACCINATION_COVERAGE=true Rscript scripts/prepare_vaccination_coverage.R
 else
   REDOWNLOAD_ILINET=false Rscript scripts/download_ilinet.R
   REDOWNLOAD_NREVSS=false NREVSS_REGIONS=national \
@@ -107,6 +108,7 @@ else
   if [[ ! -f data/processed/us_states_2024_cartographic_boundaries.rds ]]; then
     Rscript scripts/update_state_boundaries.R
   fi
+  REDOWNLOAD_VACCINATION_COVERAGE=false Rscript scripts/prepare_vaccination_coverage.R
 fi
 
 Rscript scripts/validate_publication_inputs.R

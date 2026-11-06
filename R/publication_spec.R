@@ -43,7 +43,11 @@ publication_sensitivity_prefixes <- function() {
     "gam_nrevss_post2015_flu_a",
     "empirical_ili_plus_all_seasons_weighted",
     "empirical_ili_plus_all_seasons_unweighted",
-    "empirical_ili_plus_clinical_only_weighted"
+    "empirical_ili_plus_clinical_only_weighted",
+    "historical_adjusted_ili",
+    "historical_adjusted_ili_plus",
+    "season_matched_ili",
+    "season_matched_ili_plus"
   )
 }
 
@@ -59,7 +63,11 @@ publication_us_only_prefixes <- function() {
     "gam_nrevss_post2015_flu_a",
     "empirical_ili_plus_all_seasons_weighted",
     "empirical_ili_plus_all_seasons_unweighted",
-    "empirical_ili_plus_clinical_only_weighted"
+    "empirical_ili_plus_clinical_only_weighted",
+    "historical_adjusted_ili",
+    "historical_adjusted_ili_plus",
+    "season_matched_ili",
+    "season_matched_ili_plus"
   )
 }
 

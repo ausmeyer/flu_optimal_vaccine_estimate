@@ -14,13 +14,6 @@ if [[ -d outputs/sensitivity ]]; then
   done < <(find outputs/sensitivity -type d -name figures -print)
 fi
 
-for obsolete_figure in \
-  outputs/primary/final_figures/figure_3a_state_timing_choropleth.pdf \
-  outputs/primary/final_figures/figure_3a_state_timing_choropleth.png
-do
-  rm -f "${obsolete_figure}"
-done
-
 find outputs -type f \( \
   -name ".DS_Store" -o \
   -name "Rplots.pdf" -o \
@@ -41,12 +34,4 @@ if [[ -d data/processed ]]; then
   find data/processed -type f -name ".DS_Store" -delete
 fi
 
-for obsolete_artifact in \
-  data/processed/ilinet_state_reconstructed_age_primary_seasons.csv \
-  data/processed/ilinet_state_age_composition_primary_seasons.csv \
-  outputs/diagnostics/data/ilinet_state_age_coverage_by_season.csv
-do
-  rm -f "${obsolete_artifact}"
-done
-
-echo "Pruned per-analysis and legacy figure files, temporary files, logs, obsolete state-age artifacts, and empty subdirectories."
+echo "Pruned per-analysis figures, temporary files, logs, and empty subdirectories."

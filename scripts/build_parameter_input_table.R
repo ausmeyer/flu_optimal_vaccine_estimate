@@ -154,7 +154,6 @@ table_lines <- c(
   "\\toprule", "Input & Value or distribution & Source and adaptation \\\\", "\\midrule", "\\endhead",
   "\\midrule", "\\multicolumn{3}{r}{Continued on next page} \\\\", "\\endfoot",
   "\\bottomrule", "\\endlastfoot", table_rows, "\\end{longtable}",
-  "\\noindent $[x]_0^1=\\min\\{\\max(x,0),1\\}$; $\\Phi^{-1}$ is the standard-normal quantile. CDC indicates Centers for Disease Control and Prevention; CI, confidence interval; DC, District of Columbia; SD, standard deviation. Model fitting, protection equations, and other analysis settings are described in the Methods and reproducible code.",
   "\\endgroup"
 )
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)

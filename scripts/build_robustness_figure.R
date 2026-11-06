@@ -29,6 +29,10 @@ if (!file.exists(summary_path)) {
 analysis_key <- tibble::tribble(
   ~analysis, ~analysis_label,
   "gam_primary", "Primary ILINet GAM",
+  "season_matched_ili", "Season-matched VE, ILI",
+  "season_matched_ili_plus", "Season-matched VE, ILI+",
+  "historical_adjusted_ili", "Historical vaccination adjustment, ILI",
+  "historical_adjusted_ili_plus", "Historical vaccination adjustment, ILI+",
   "gam_no_timing_shift_primary", "No epidemic timing shift",
   "empirical_primary", "Unsmoothed empirical ILINet",
   "gam_precovid_primary", "Pre-pandemic burden",
@@ -139,7 +143,7 @@ ggsave(
   staged_paths[[1]],
   plot,
   width = 9.2,
-  height = 7.4,
+  height = 8.5,
   device = grDevices::cairo_pdf,
   bg = "white"
 )
@@ -147,7 +151,7 @@ ggsave(
   staged_paths[[2]],
   plot,
   width = 9.2,
-  height = 7.4,
+  height = 8.5,
   dpi = 300,
   device = "png",
   bg = "white"

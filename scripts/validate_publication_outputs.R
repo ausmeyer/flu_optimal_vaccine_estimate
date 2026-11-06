@@ -26,7 +26,9 @@ publication_raw_paths <- file.path(
     "ilinet_hhs_raw.csv",
     "ilinet_national_raw.csv",
     "ilinet_state_raw.csv",
-    "nrevss_who_raw.rds"
+    "nrevss_who_raw.rds",
+    "influenza_vaccination_coverage.json",
+    "influenza_vaccination_coverage_source.json"
   )
 )
 publication_processed_paths <- file.path(
@@ -39,10 +41,28 @@ publication_processed_paths <- file.path(
     "national_ili_plus_primary_seasons.csv",
     "nrevss_clinical_labs_primary_seasons.csv",
     "state_population.csv",
-    "us_states_2024_cartographic_boundaries.rds"
+    "us_states_2024_cartographic_boundaries.rds",
+    "influenza_vaccination_coverage.csv"
   )
 )
 diagnostic_paths <- c(
+  file.path("outputs/diagnostics/vaccination_coverage",
+    c("geographic_proxies.csv", "normalization.json")),
+  file.path("outputs/diagnostics/historical_vaccination_adjustment", c(
+    "historical_ve_draws.csv.gz", "paired_scenarios.csv",
+    "baseline_ili_optimal_week_draws.csv", "historical_adjusted_ili_optimal_week_draws.csv",
+    "baseline_ili_plus_optimal_week_draws.csv", "historical_adjusted_ili_plus_optimal_week_draws.csv",
+    "national_ili_burden_draws.rds", "national_ili_plus_burden_draws.rds",
+    "decision_summary.csv", "relative_regret.csv", "absolute_regret.csv",
+    "state_decision_summary.csv", "weekly_uptake.csv", "uptake_interpolation_audit.csv",
+    "state_protection_by_week.csv", "national_burden_profiles.csv",
+    "baseline_reproduction_checks.csv", "national_utility_draws.rds",
+    "session_info.txt", "analysis_manifest.json")),
+  file.path("outputs/diagnostics/season_matched_ve", c(
+    "curves.csv", "selected.csv", "fixed_contrasts.csv", "validation.csv",
+    "paired_utility_draws.rds", "ILI_matched_ve_draws.csv.gz", "ILI_plus_matched_ve_draws.csv.gz",
+    "ILI_season_counts.csv", "ILI_plus_season_counts.csv", "analysis_manifest.json",
+    "session_info.txt", "scalar_utility_checks.csv")),
   "outputs/diagnostics/calendar/calendar_guardrail_week_wrap.csv",
   "outputs/diagnostics/data/cdc_ve_estimate_coverage.csv",
   "outputs/diagnostics/data/ilinet_state_coverage_by_season.csv",
@@ -973,6 +993,28 @@ invisible(lapply(
     file.path("outputs/sensitivity", prefix, "tables")
   )
 ))
+
+historical_checks <- read_csv(
+  "outputs/diagnostics/historical_vaccination_adjustment/baseline_reproduction_checks.csv",
+  show_col_types = FALSE)
+matched_checks <- read_csv("outputs/diagnostics/season_matched_ve/validation.csv", show_col_types = FALSE)
+scalar_checks <- read_csv("outputs/diagnostics/season_matched_ve/scalar_utility_checks.csv", show_col_types = FALSE)
+if (nrow(historical_checks) != 54L || !all(historical_checks$passed) ||
+    any(historical_checks$max_absolute_difference > 1e-9) ||
+    nrow(matched_checks) != 2L || !all(matched_checks$season_match) ||
+    !all(matched_checks$shared_waning_and_lag) || !all(matched_checks$excluded_2022_23) ||
+    any(matched_checks$baseline_max_absolute_error > 1e-12) ||
+    any(matched_checks$identity_max_absolute_error > 1e-12) ||
+    nrow(scalar_checks) < 32L || any(scalar_checks$absolute_error > 1e-12)) {
+  stop("Paired vaccination sensitivities failed their reproduction or independent calculation checks.")
+}
+for (prefix in c("season_matched_ili", "season_matched_ili_plus")) {
+  ve <- read_csv(file.path("outputs/sensitivity", prefix, "tables",
+    paste0(prefix, "_ve_waning_draws.csv")), show_col_types = FALSE)
+  if (!identical(ve$ve_source_season, ve$epidemic_season)) {
+    stop(prefix, " does not match vaccine effectiveness to epidemic season.")
+  }
+}
 
 held_out_path <- paste0(
   "outputs/diagnostics/held_out_validation/",

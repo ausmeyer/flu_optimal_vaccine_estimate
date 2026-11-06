@@ -24,7 +24,9 @@ raw_paths <- c(
   "data/raw/ilinet_hhs_raw.csv",
   "data/raw/ilinet_national_raw.csv",
   "data/raw/nrevss_who_raw.rds",
-  "data/raw/cdc_ve_raw_tables.rds"
+  "data/raw/cdc_ve_raw_tables.rds",
+  "data/raw/influenza_vaccination_coverage.json",
+  "data/raw/influenza_vaccination_coverage_source.json"
 )
 processed_paths <- c(
   state = "data/processed/ilinet_state_all_age_primary_seasons.csv",
@@ -33,7 +35,8 @@ processed_paths <- c(
   nrevss = "data/processed/nrevss_clinical_labs_primary_seasons.csv",
   population = "data/processed/state_population.csv",
   ve = "data/processed/cdc_ve_estimates.csv",
-  boundaries = "data/processed/us_states_2024_cartographic_boundaries.rds"
+  boundaries = "data/processed/us_states_2024_cartographic_boundaries.rds",
+  vaccination_coverage = "data/processed/influenza_vaccination_coverage.csv"
 )
 input_paths <- c(raw_paths, unname(processed_paths))
 
@@ -459,6 +462,21 @@ if (nrow(ve_2024_overall) != 1L ||
               ve_2024_overall$upper_95) - c(0.33, 0.24, 0.41)) > 1e-12) ||
     ve_2024_overall$citation_key != "chung2026VE") {
   stop("The 2024/25 overall VE input must use the final Chung report.", call. = FALSE)
+}
+
+coverage <- read_csv(processed_paths[["vaccination_coverage"]], show_col_types = FALSE)
+coverage_keys <- coverage %>% distinct(.data$season, .data$state)
+expected_coverage_keys <- tidyr::crossing(
+  season = sprintf("%d/%02d", expected_primary_seasons, (expected_primary_seasons + 1L) %% 100L),
+  state = c(expected_states, "US"))
+if (nrow(anti_join(expected_coverage_keys, coverage_keys, by = c("season", "state"))) > 0L ||
+    nrow(anti_join(coverage_keys, expected_coverage_keys, by = c("season", "state"))) > 0L ||
+    anyDuplicated(coverage[c("season", "state", "coverage_date")]) ||
+    any(!is.finite(coverage$cumulative_coverage)) ||
+    any(coverage$cumulative_coverage < 0 | coverage$cumulative_coverage > 1) ||
+    any(coverage$coverage_status != "published_final") ||
+    sum(format(as.Date(coverage$coverage_date), "%m-%d") == "05-31") != 624L) {
+  stop("Vaccination coverage must contain final monthly curves for all 12 seasons and 52 geographies.")
 }
 
 boundaries <- readRDS(processed_paths[["boundaries"]])
