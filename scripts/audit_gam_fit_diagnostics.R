@@ -6,13 +6,15 @@ suppressPackageStartupMessages({
   library(readr)
 })
 
-diagnostic_files <- list.files(
-  c("outputs/primary", "outputs/sensitivity"),
-  pattern = "^gam.*diagnostics\\.csv$",
-  full.names = TRUE,
-  recursive = TRUE
+source("R/analysis_config.R")
+source("R/publication_spec.R")
+
+diagnostic_files <- c(
+  publication_result_files("_ilinet_statewise_diagnostics.csv"),
+  publication_result_files("_diagnostics.csv"),
+  "outputs/primary/tables/gam_age_ilinet_statewise_diagnostics.csv"
 )
-diagnostic_files <- diagnostic_files[!grepl("gam_smoothing_tuning_", diagnostic_files)]
+diagnostic_files <- diagnostic_files[file.exists(diagnostic_files)]
 
 if (length(diagnostic_files) == 0L) {
   stop("No GAM diagnostic CSV files found under outputs/primary or outputs/sensitivity.")

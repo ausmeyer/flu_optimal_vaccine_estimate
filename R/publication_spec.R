@@ -35,7 +35,6 @@ publication_sensitivity_prefixes <- function() {
     "gam_fast_waning_primary",
     "gam_spencer_ferdinands_fast_waning",
     "gam_spencer_ferdinands_onset_aligned",
-    "gam_spencer_slow_waning",
     "gam_smooth_k16_k14_primary",
     "gam_ve_reference_4w",
     "gam_ve_reference_12w",
@@ -88,4 +87,9 @@ publication_manifest_paths <- function(
     paste0(sensitivity_prefixes, "_analysis_manifest.json")
   )
   c(primary, sensitivity)
+}
+
+publication_result_files <- function(suffix) {
+  paths <- sub("_analysis_manifest\\.json$", suffix, publication_manifest_paths())
+  paths[file.exists(paths)]
 }

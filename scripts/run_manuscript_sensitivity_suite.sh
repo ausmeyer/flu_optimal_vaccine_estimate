@@ -90,13 +90,6 @@ run_analysis gam_spencer_ferdinands_onset_aligned \
   REUSE_GAM_MODELS=true \
   Rscript scripts/run_gam_primary_analysis.R
 
-run_analysis gam_spencer_slow_waning \
-  WANING_PRIOR=spencer_slow \
-  OUTPUT_CLASS=sensitivity \
-  OUTPUT_PREFIX=gam_spencer_slow_waning \
-  REUSE_GAM_MODELS=true \
-  Rscript scripts/run_gam_primary_analysis.R
-
 run_analysis gam_smooth_k16_k14_primary \
   GAM_GLOBAL_K=16 \
   GAM_SEASON_K=14 \
@@ -182,11 +175,11 @@ echo "Running held-out-season decision validation"
 Rscript scripts/run_gam_held_out_validation.R
 
 Rscript scripts/audit_gam_fit_diagnostics.R
-Rscript scripts/audit_monte_carlo_precision.R
 Rscript scripts/check_historical_vaccination_adjustment.R
 Rscript scripts/run_historical_vaccination_sensitivity.R
 Rscript scripts/run_season_matched_ve_sensitivity.R
 Rscript scripts/check_season_matched_ve.R
+Rscript scripts/audit_monte_carlo_precision.R
 Rscript scripts/summarise_robustness_results.R
 
 echo "Manuscript sensitivity suite complete."

@@ -29,7 +29,7 @@ sensitivity_prefixes <- c(
   "gam_no_timing_shift_primary", "gam_fixed_immune_lag_primary",
   "gam_slow_waning_primary", "gam_fast_waning_primary",
   "gam_spencer_ferdinands_fast_waning", "gam_spencer_ferdinands_onset_aligned",
-  "gam_spencer_slow_waning", "gam_ve_reference_4w", "gam_ve_reference_12w"
+  "gam_ve_reference_4w", "gam_ve_reference_12w"
 )
 sensitivities <- setNames(lapply(sensitivity_prefixes, read_manifest), sensitivity_prefixes)
 sc <- function(prefix) sensitivities[[prefix]]$configuration
@@ -49,7 +49,6 @@ stopifnot(
   sc("gam_slow_waning_primary")$waning_prior == "ray_2019_lower95",
   sc("gam_fast_waning_primary")$waning_prior == "ray_2019_upper95",
   sc("gam_spencer_ferdinands_fast_waning")$waning_prior == "spencer_ferdinands_fast",
-  sc("gam_spencer_slow_waning")$waning_prior == "spencer_slow",
   sc("gam_fixed_immune_lag_primary")$immune_lag_prior == "fixed_2w"
 )
 format_number <- function(x) format(x, trim = TRUE, scientific = FALSE)
@@ -70,7 +69,7 @@ add_row <- function(section, id, parameter, specification, source,
   )
 }
 
-section <- "External inputs and published scenarios"
+section <- "External inputs"
 add_row(section, "ve_source_mixture", "Vaccine effectiveness (VE)",
   sprintf("%d all-age estimates and %d per age-specific pool, with 95%% confidence intervals (Table S1). Sample source seasons equally and independently of epidemic season; sample normal log odds ratios using each estimate and interval.", all_age_size, other_pool_sizes),
   "Cited in the VE input table; sampling choices are ours.",
@@ -85,12 +84,12 @@ add_row(section, "ray_waning", "Primary waning",
   "Ray et al.; normal reconstruction and fixed-endpoint sensitivities are our choices.",
   "R/ve_draws_from_estimates.R:draw_primary_waning", "ray2019",
   "Odds ratio 1.16 (95\\% CI, 1.13--1.20) per 28 days. $\\beta\\sim N\\{\\log(1.16),s^2\\}$, where\\newline $s=\\dfrac{\\log(1.20)-\\log(1.13)}{2\\Phi^{-1}(0.975)}$.\\newline Fixed endpoint sensitivities use $\\beta=\\log(1.13)$ or $\\log(1.20)$.")
-add_row(section, "polynomial_waning", "Alternative waning scenarios",
-  "For H weeks after full response, let b=H/2: fast r(H)=[(55-1.37b+0.18b^2-0.03b^3)/55]_0^1; slow r(H)=[(55-0.50b+0.05b^2-0.01b^3)/55]_0^1. The cubic coefficients use two-week units; division by 55 gives relative retention.",
-  "Spencer et al. fast and slow scenarios; the fast curve draws on Ferdinands et al., whereas the slow curve is hypothetical.",
+add_row(section, "polynomial_waning", "Alternative cubic waning curve",
+  "For H weeks after full response, let b=H/2: r(H)=[(55-1.37b+0.18b^2-0.03b^3)/55]_0^1. We evaluated the coefficients in two-week units. Division by 55 gives relative retention.",
+  "Spencer et al. adapted the cubic waning coefficients from Ferdinands et al.",
   "R/protection_models.R:spencer_relative_ve_retention; R/ve_draws_from_estimates.R:calibrate_initial_ve",
   "spencer2026,ferdinands2020",
-  "For $H$ weeks after full response, let $b=H/2$:\\newline Fast $r(H)=\\left[\\dfrac{55-1.37b+0.18b^2-0.03b^3}{55}\\right]_0^1$.\\newline Slow $r(H)=\\left[\\dfrac{55-0.50b+0.05b^2-0.01b^3}{55}\\right]_0^1$.\\newline The cubic coefficients use two-week units; division by 55 gives relative retention.")
+  "For $H$ weeks after full response, let $b=H/2$:\\newline $r(H)=\\left[\\dfrac{55-1.37b+0.18b^2-0.03b^3}{55}\\right]_0^1$.\\newline We evaluated the coefficients in two-week units. Division by 55 gives relative retention.")
 delay_categories <- paste0(
   outcome_distribution$lower_day, "-", outcome_distribution$upper_day, " days: ",
   format(outcome_distribution$n_observed, big.mark = ",", trim = TRUE),
@@ -148,7 +147,7 @@ table_lines <- c(
   "\\setlength{\\tabcolsep}{4pt}", "\\setlength{\\LTcapwidth}{\\linewidth}",
   "\\renewcommand{\\arraystretch}{1.12}",
   "\\begin{longtable}{@{}>{\\raggedright\\arraybackslash}p{0.19\\linewidth}>{\\raggedright\\arraybackslash}p{0.50\\linewidth}>{\\raggedright\\arraybackslash}p{0.25\\linewidth}@{}}",
-  "\\caption{Empirical inputs, published waning scenarios, and key parameter distributions. Table~\\ref{tab:ve-inputs} lists individual VE estimates and their sources.}\\label{tab:model-parameters}\\\\",
+  "\\caption{Empirical inputs, waning estimates, and key parameter distributions. Table~\\ref{tab:ve-inputs} lists individual VE estimates and their sources.}\\label{tab:model-parameters}\\\\",
   "\\toprule", "Input & Value or distribution & Source and adaptation \\\\", "\\midrule", "\\endfirsthead",
   "\\multicolumn{3}{l}{Table~\\thetable. Continued} \\\\",
   "\\toprule", "Input & Value or distribution & Source and adaptation \\\\", "\\midrule", "\\endhead",

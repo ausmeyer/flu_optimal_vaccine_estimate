@@ -109,9 +109,7 @@ evaluate_candidate_utilities <- function(
         exponential_effect_ratio =
           1 - (1 - initial_ve) * exp(beta_wane_per_28d * months_since),
         spencer_fast_relative_ve =
-          initial_ve * spencer_relative_ve_retention(weeks_since, "fast"),
-        spencer_slow_relative_ve =
-          initial_ve * spencer_relative_ve_retention(weeks_since, "slow"),
+          initial_ve * spencer_relative_ve_retention(weeks_since),
         stop("Unknown protection model: ", protection_model)
       )
       protection <- pmin(pmax(raw_protection, 0), 1)

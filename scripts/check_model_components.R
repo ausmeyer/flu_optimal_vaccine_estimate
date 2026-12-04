@@ -34,10 +34,8 @@ stopifnot(
 # Independent polynomial values in percentage points at elapsed weekly times.
 # These checks detect use of weeks in place of the two-week polynomial unit.
 stopifnot(
-  max(abs(55 * spencer_relative_ve_retention(c(0, 8, 16, 26, 27), "fast") -
-    c(55, 50.48, 40.20, 1.70, 0))) < 1e-10,
-  max(abs(55 * spencer_relative_ve_retention(c(0, 8, 16, 36, 37), "slow") -
-    c(55, 53.16, 49.08, 3.88, 0))) < 1e-10
+  max(abs(55 * spencer_relative_ve_retention(c(0, 8, 16, 26, 27)) -
+    c(55, 50.48, 40.20, 1.70, 0))) < 1e-10
 )
 
 state_data <- read_csv(
@@ -176,20 +174,17 @@ ve_at_reference <- 1 - ve_draws$initial_effect_ratio_unbounded * exp(
 )
 stopifnot(max(abs(ve_at_reference - ve_draws$reported_ve_draw)) < 1e-10)
 
-for (waning_prior in c("spencer_ferdinands_fast", "spencer_slow")) {
-  spencer_draws <- draw_primary_ve_waning(
-    ve_estimates,
-    n_draws = 100,
-    age_group = "all",
-    reference_weeks = 8,
-    waning_prior = waning_prior,
-    seed = 101
-  )
-  curve <- if (waning_prior == "spencer_ferdinands_fast") "fast" else "slow"
-  ve_at_reference <- spencer_draws$initial_ve_unbounded *
-    spencer_relative_ve_retention(spencer_draws$ve_reference_weeks, curve)
-  stopifnot(max(abs(ve_at_reference - spencer_draws$reported_ve_draw)) < 1e-10)
-}
+spencer_draws <- draw_primary_ve_waning(
+  ve_estimates,
+  n_draws = 100,
+  age_group = "all",
+  reference_weeks = 8,
+  waning_prior = "spencer_ferdinands_fast",
+  seed = 101
+)
+ve_at_reference <- spencer_draws$initial_ve_unbounded *
+  spencer_relative_ve_retention(spencer_draws$ve_reference_weeks)
+stopifnot(max(abs(ve_at_reference - spencer_draws$reported_ve_draw)) < 1e-10)
 
 small_state <- state_data %>%
   filter(

@@ -63,12 +63,10 @@ calibrate_initial_ve <- function(ve_draws, reference_weeks) {
   ve_draws %>%
     mutate(
       ve_reference_weeks = reference_weeks,
-      reference_retention = case_when(
-        .data$protection_model == "spencer_fast_relative_ve" ~
-          spencer_relative_ve_retention(.data$ve_reference_weeks, "fast"),
-        .data$protection_model == "spencer_slow_relative_ve" ~
-          spencer_relative_ve_retention(.data$ve_reference_weeks, "slow"),
-        TRUE ~ NA_real_
+      reference_retention = if_else(
+        .data$protection_model == "spencer_fast_relative_ve",
+        spencer_relative_ve_retention(.data$ve_reference_weeks),
+        NA_real_
       ),
       initial_effect_ratio_unbounded = if_else(
         .data$protection_model == "exponential_effect_ratio",
@@ -99,7 +97,6 @@ draw_primary_waning <- function(
       "ray_2019_lower95",
       "ray_2019_upper95",
       "spencer_ferdinands_fast",
-      "spencer_slow",
       "none"
     )
   )
@@ -112,17 +109,12 @@ draw_primary_waning <- function(
     ))
   }
 
-  if (prior %in% c("spencer_ferdinands_fast", "spencer_slow")) {
-    source_label <- if (prior == "spencer_ferdinands_fast") {
-      "spencer_2026_ferdinands_fast_polynomial_relative_ve"
-    } else {
-      "spencer_2026_slow_polynomial_relative_ve"
-    }
+  if (prior == "spencer_ferdinands_fast") {
     return(tibble(
       draw = seq_len(n_draws),
       beta_wane_per_28d = NA_real_,
       protection_model = protection_model_from_prior(prior),
-      waning_source = source_label
+      waning_source = "spencer_2026_ferdinands_fast_polynomial_relative_ve"
     ))
   }
 

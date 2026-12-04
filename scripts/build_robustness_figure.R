@@ -37,12 +37,11 @@ analysis_key <- tibble::tribble(
   "empirical_primary", "Unsmoothed empirical ILINet",
   "gam_precovid_primary", "Pre-pandemic burden",
   "gam_fixed_immune_lag_primary", "Fixed 2-week immune lag",
-  "gam_slow_waning_primary", "Ray slower waning",
-  "gam_fast_waning_primary", "Ray faster waning",
-  "gam_spencer_ferdinands_fast_waning", "Spencer-Ferdinands fast waning",
+  "gam_slow_waning_primary", "Ray lower confidence limit",
+  "gam_fast_waning_primary", "Ray upper confidence limit",
+  "gam_spencer_ferdinands_fast_waning", "Spencer-Ferdinands cubic waning",
   "gam_spencer_ferdinands_onset_aligned",
     "Spencer-Ferdinands, onset aligned",
-  "gam_spencer_slow_waning", "Spencer slower waning",
   "gam_smooth_k16_k14_primary", "Higher spline basis",
   "gam_ve_reference_4w", "VE reference at 4 weeks",
   "gam_ve_reference_12w", "VE reference at 12 weeks",
@@ -71,6 +70,22 @@ if (anyNA(robustness$min_mean_regret_week) ||
     anyNA(robustness$upper_95_week)) {
   stop("Robustness figure inputs contain missing timing summaries.")
 }
+
+# The editable manuscript table follows the order used in the Results.
+table_order <- c(
+  "gam_primary", "gam_no_timing_shift_primary", "empirical_primary",
+  "empirical_ili_plus_all_seasons_weighted", "empirical_ili_plus_all_seasons_unweighted",
+  "empirical_ili_plus_clinical_only_weighted", "gam_precovid_primary",
+  "gam_fixed_immune_lag_primary", "gam_slow_waning_primary", "gam_fast_waning_primary",
+  "gam_spencer_ferdinands_fast_waning", "gam_spencer_ferdinands_onset_aligned",
+  "gam_smooth_k16_k14_primary", "gam_ve_reference_4w", "gam_ve_reference_12w",
+  "gam_nrevss_national", "gam_nrevss_post2015_flu_a", "season_matched_ili",
+  "historical_adjusted_ili", "season_matched_ili_plus", "historical_adjusted_ili_plus"
+)
+stopifnot(setequal(table_order, robustness$analysis), !anyDuplicated(robustness$analysis))
+dir.create("outputs/primary/final_tables", recursive = TRUE, showWarnings = FALSE)
+readr::write_csv(robustness[match(table_order, robustness$analysis), ],
+                 "outputs/primary/final_tables/table_1_analyses.csv")
 
 plot_data <- robustness %>%
   mutate(

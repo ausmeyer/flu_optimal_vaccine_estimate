@@ -8,8 +8,9 @@ suppressPackageStartupMessages({
 })
 
 source("R/calendar.R")
+source("R/analysis_config.R")
+source("R/publication_spec.R")
 
-input_dirs <- c("outputs/primary", "outputs/sensitivity")
 output_dir <- "outputs/sensitivity/summary/tables"
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
@@ -18,31 +19,10 @@ read_with_analysis <- function(path, suffix) {
     mutate(analysis = sub(paste0(suffix, "$"), "", basename(path)), .before = 1)
 }
 
-interval_files <- list.files(
-  input_dirs,
-  pattern = "_optimal_week_intervals\\.csv$",
-  full.names = TRUE,
-  recursive = TRUE
-)
-interval_files <- interval_files[!grepl("_specific_optimal_week_intervals\\.csv$", interval_files)]
-cutoff_files <- list.files(
-  input_dirs,
-  pattern = "_week_cutoff_probabilities\\.csv$",
-  full.names = TRUE,
-  recursive = TRUE
-)
-regret_files <- list.files(
-  input_dirs,
-  pattern = "_regret_curve\\.csv$",
-  full.names = TRUE,
-  recursive = TRUE
-)
-near_files <- list.files(
-  input_dirs,
-  pattern = "_near_optimal_curve\\.csv$",
-  full.names = TRUE,
-  recursive = TRUE
-)
+interval_files <- publication_result_files("_optimal_week_intervals.csv")
+cutoff_files <- publication_result_files("_week_cutoff_probabilities.csv")
+regret_files <- publication_result_files("_regret_curve.csv")
+near_files <- publication_result_files("_near_optimal_curve.csv")
 
 if (length(interval_files) == 0L) {
   stop("No optimal-week interval files found.")

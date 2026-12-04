@@ -156,7 +156,7 @@ final_figure_paths <- file.path(
 )
 final_table_paths <- file.path(
   "outputs/primary/final_tables",
-  c("table_s1_ve_inputs.tex", "table_s1_ve_inputs.csv", "ve_sources.bib",
+  c("table_1_analyses.csv", "table_s1_ve_inputs.tex", "table_s1_ve_inputs.csv", "ve_sources.bib",
     "table_s2_model_parameters.tex", "table_s2_model_parameters.csv")
 )
 figure_component_paths <- file.path(
@@ -268,6 +268,21 @@ draw_hashes <- distinct(protection_summary, .data$draw_source, .data$draw_source
 if (any(!file.exists(draw_hashes$draw_source)) ||
     any(unname(tools::md5sum(draw_hashes$draw_source)) != draw_hashes$draw_source_md5)) {
   stop("Supplementary protection densities have stale simulation draws.")
+}
+table_1 <- read_csv("outputs/primary/final_tables/table_1_analyses.csv", show_col_types = FALSE)
+if (anyDuplicated(table_1$analysis) ||
+    !setequal(table_1$analysis, c("gam_primary", sensitivity_prefixes)) ||
+    !all(table_1$state == "US" & table_1$age_group == "all")) {
+  stop("Table 1 must contain the national primary analysis and each registered sensitivity exactly once.")
+}
+expected_analyses <- c(primary_prefixes, sensitivity_prefixes, loso_prefixes)
+for (path in c(
+    "outputs/sensitivity/summary/tables/robustness_suite_us_summary.csv",
+    "outputs/diagnostics/monte_carlo/monte_carlo_probability_precision_rollup.csv")) {
+  analyses <- read_csv(path, col_select = "analysis", show_col_types = FALSE)$analysis
+  if (!setequal(analyses, expected_analyses)) {
+    stop("Analysis coverage differs from the publication registry in ", path)
+  }
 }
 parameter_table <- read_csv(
   "outputs/primary/final_tables/table_s2_model_parameters.csv", show_col_types = FALSE
@@ -548,7 +563,6 @@ gam_sensitivity_overrides <- list(
     waning_prior = "spencer_ferdinands_fast",
     outcome_date_prior = "flu_ve_outpatient_onset_to_enrollment"
   ),
-  gam_spencer_slow_waning = list(waning_prior = "spencer_slow"),
   gam_smooth_k16_k14_primary = list(
     gam_global_k = 16L,
     gam_season_k = 14L
@@ -931,10 +945,7 @@ check_decision_tables <- function(prefix, table_dir) {
     ve_draws$protection_model == "exponential_effect_ratio" &
       is.finite(ve_draws$beta_wane_per_28d)
   ) | (
-    ve_draws$protection_model %in% c(
-      "spencer_fast_relative_ve",
-      "spencer_slow_relative_ve"
-    ) &
+    ve_draws$protection_model == "spencer_fast_relative_ve" &
       is.finite(ve_draws$reference_retention)
   )
   if (nrow(ve_draws) != expected_draws ||

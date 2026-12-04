@@ -8,17 +8,14 @@ suppressPackageStartupMessages({
 })
 
 source("R/calendar.R")
+source("R/analysis_config.R")
+source("R/publication_spec.R")
 
 output_dir <- "outputs/diagnostics/monte_carlo"
 dir.create(output_dir, recursive = TRUE, showWarnings = FALSE)
 
 candidate_weeks <- c(36:52, 1:12)
-optimal_paths <- list.files(
-  c("outputs/primary", "outputs/sensitivity"),
-  pattern = "_optimal_week_draws[.]csv$",
-  full.names = TRUE,
-  recursive = TRUE
-)
+optimal_paths <- publication_result_files("_optimal_week_draws.csv")
 if (length(optimal_paths) == 0L) {
   stop("No current optimal-week draw files were found.")
 }
@@ -27,7 +24,7 @@ summary_specs <- tibble(optimal_path = optimal_paths) %>%
   mutate(
     analysis = sub("_optimal_week_draws[.]csv$", "", basename(.data$optimal_path)),
     model = if_else(
-      grepl("^empirical", .data$analysis),
+      grepl("^empirical|_ili_plus$", .data$analysis),
       "empirical",
       "GAM"
     ),

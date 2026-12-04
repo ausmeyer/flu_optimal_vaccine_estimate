@@ -26,7 +26,7 @@ scripts/run_publication_pipeline.sh
 ```
 
 The runner uses 5,000 simulation draws. It downloads and prepares inputs,
-runs the primary and prespecified sensitivity analyses, builds the publication
+runs the primary analyses and 20 sensitivity analyses, builds the publication
 figures, validates the expected artifacts, and removes unreferenced caches and
 exploratory figures. The canonical run freshly downloads the public surveillance,
 population, boundary, and archived CDC vaccine-effectiveness tables it uses.
@@ -43,7 +43,7 @@ REFRESH_INPUTS=false scripts/run_publication_pipeline.sh
 
 This cached mode is not the canonical publication workflow. The same input
 validator runs in either mode and stops before model fitting if the inputs do
-not match the prespecified analysis.
+not match the publication configuration.
 
 The sensitivity commands and parameter values are encoded in
 `scripts/run_manuscript_sensitivity_suite.sh`. `R/publication_spec.R` lists the
@@ -96,7 +96,7 @@ The canonical runner starts a fresh R process for each age group to release
 working memory between analyses. `scripts/assemble_age_specific_intervals.R` then combines
 the five saved interval tables in their original age order.
 
-## Prespecified analysis scope
+## Analysis scope
 
 The publication pipeline fixes the primary surveillance seasons at 2010/11
 through 2018/19 and 2023/24 through 2025/26. It excludes 2019/20 through
@@ -136,9 +136,9 @@ processed inputs under `outputs/diagnostics/data/`.
 - `data/raw/` and `data/processed/` contain downloaded and normalized inputs.
 - `models/` contains reusable fitted GAM objects.
 - `outputs/primary/` contains primary tables and final figures.
-- `outputs/primary/final_tables/` contains the generated supplementary VE and
-  empirical-input tables, their companion CSVs, and the VE source bibliography.
-- `outputs/sensitivity/` contains prespecified sensitivity results and their
+- `outputs/primary/final_tables/` contains the national results for Table 1,
+  the supplementary VE and model-input tables, and the VE source bibliography.
+- `outputs/sensitivity/` contains the sensitivity results and their
   cross-analysis summary.
 - `outputs/diagnostics/` contains data, model, calendar, held-out, and Monte
   Carlo checks.
@@ -158,7 +158,7 @@ The bibliography is a plain-text source record; running the analysis and
 generating these tables does not require LaTeX or BibTeX.
 
 `scripts/build_parameter_input_table.R` generates a concise portrait table of
-empirical inputs, published waning scenarios, and key author-specified assumptions
+empirical inputs, waning estimates, and key author-specified assumptions
 from the completed run. Fitting and computational settings remain in the Methods,
 analysis manifests, and code. Its multipage LaTeX output also requires `longtable`
 and `array`. `scripts/build_national_curve_figure.R` displays normalized
@@ -175,7 +175,7 @@ materials are intentionally not version-controlled. A fresh clone retains only
 the analysis code, source bibliography, dependency declaration, license, and documentation.
 The pipeline creates its input, model, and output directories when needed.
 Public CDC and Census records can be revised. A future run therefore
-executes the same prespecified code on the records served at that time, and its
+executes the same code on the records served at that time, and its
 numerical results can change if a source changes. The generated validation
 record and per-analysis manifests identify the files used for each run.
 
