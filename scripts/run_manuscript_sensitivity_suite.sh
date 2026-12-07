@@ -115,7 +115,7 @@ run_analysis gam_ve_reference_12w \
 nrevss_full_manifest="outputs/sensitivity/gam_nrevss_national/tables/gam_nrevss_national_analysis_manifest.json"
 nrevss_a_manifest="outputs/sensitivity/gam_nrevss_post2015_flu_a/tables/gam_nrevss_post2015_flu_a_analysis_manifest.json"
 if ! is_true "${SKIP_EXISTING}" || [[ ! -f "${nrevss_full_manifest}" || ! -f "${nrevss_a_manifest}" ]]; then
-  echo "Preparing WHO/NREVSS clinical laboratory data"
+  echo "Preparing ICLS/NREVSS clinical laboratory data"
   PRIMARY_SEASON_START_YEARS=2010:2018,2023:2025 \
     NREVSS_REGIONS=national \
     Rscript scripts/download_nrevss_clinical_labs.R

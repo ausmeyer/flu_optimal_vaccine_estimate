@@ -86,30 +86,15 @@ if is_true "${CLEAN_GENERATED_OUTPUTS}"; then
 fi
 
 if is_true "${REFRESH_INPUTS}"; then
-  REDOWNLOAD_ILINET=true Rscript scripts/download_ilinet.R
-  REDOWNLOAD_NREVSS=true NREVSS_REGIONS=national \
-    Rscript scripts/download_nrevss_clinical_labs.R
-  Rscript scripts/download_state_population.R
-  Rscript scripts/scrape_cdc_ve_estimates.R
-  Rscript scripts/normalize_cdc_ve_estimates.R
-  Rscript scripts/update_state_boundaries.R
-  REDOWNLOAD_VACCINATION_COVERAGE=true Rscript scripts/prepare_vaccination_coverage.R
+  Rscript scripts/prepare_publication_sources.R --restore
 else
-  REDOWNLOAD_ILINET=false Rscript scripts/download_ilinet.R
-  REDOWNLOAD_NREVSS=false NREVSS_REGIONS=national \
-    Rscript scripts/download_nrevss_clinical_labs.R
-  if [[ ! -f data/processed/state_population.csv ]]; then
-    Rscript scripts/download_state_population.R
-  fi
-  if [[ ! -f data/raw/cdc_ve_raw_tables.rds ]]; then
-    Rscript scripts/scrape_cdc_ve_estimates.R
-  fi
-  Rscript scripts/normalize_cdc_ve_estimates.R
-  if [[ ! -f data/processed/us_states_2024_cartographic_boundaries.rds ]]; then
-    Rscript scripts/update_state_boundaries.R
-  fi
-  REDOWNLOAD_VACCINATION_COVERAGE=false Rscript scripts/prepare_vaccination_coverage.R
+  Rscript scripts/prepare_publication_sources.R
 fi
+REDOWNLOAD_ILINET=false Rscript scripts/download_ilinet.R
+REDOWNLOAD_NREVSS=false NREVSS_REGIONS=national \
+  Rscript scripts/download_nrevss_clinical_labs.R
+Rscript scripts/normalize_cdc_ve_estimates.R
+REDOWNLOAD_VACCINATION_COVERAGE=false Rscript scripts/prepare_vaccination_coverage.R
 
 Rscript scripts/validate_publication_inputs.R
 Rscript scripts/check_model_components.R
@@ -130,7 +115,7 @@ for age_group in "0-4" "5-24" "25-49" "50-64" "65+"; do
 done
 Rscript scripts/assemble_age_specific_intervals.R
 
-SKIP_EXISTING=false scripts/run_manuscript_sensitivity_suite.sh
+REDOWNLOAD_NREVSS=false SKIP_EXISTING=false scripts/run_manuscript_sensitivity_suite.sh
 
 Rscript scripts/audit_calendar_guardrails.R
 Rscript scripts/build_results_figures.R

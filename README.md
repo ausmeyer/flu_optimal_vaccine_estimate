@@ -4,8 +4,8 @@ Estimates the MMWR week that maximizes expected direct influenza vaccine protect
 
 ## Reproduce the publication analysis
 
-Requirements are R 4.2 or later with Cairo graphics support, Bash, and network
-access to the public CDC and Census sources. On Linux, the `sf`, `tigris`, and
+Requirements are R 4.2 or later with Cairo graphics support and Bash. Installing
+packages requires network access. On Linux, the `sf`, `tigris`, and
 figure-building steps also require system libraries for GDAL, GEOS, PROJ,
 SQLite, UDUNITS, Cairo, and fontconfig. Install the R packages from the
 repository root:
@@ -25,25 +25,26 @@ Run the canonical workflow:
 scripts/run_publication_pipeline.sh
 ```
 
-The runner uses 5,000 simulation draws. It downloads and prepares inputs,
+The runner uses 5,000 simulation draws. It restores and checks the study inputs,
 runs the primary analyses and 20 sensitivity analyses, builds the publication
 figures, validates the expected artifacts, and removes unreferenced caches and
-exploratory figures. The canonical run freshly downloads the public surveillance,
-population, boundary, and archived CDC vaccine-effectiveness tables it uses.
+exploratory figures. The input archive contains the state, HHS regional and
+national ILINet counts downloaded from CDC FluView on December 6, 2026.
+It also contains the public laboratory, vaccination coverage, vaccine
+effectiveness, population and boundary data used in the analysis.
 The cited 2010/11 and recent published VE estimates are encoded in the
 normalization script, along with an explicit primary-source correction to the
-2015/16 overall confidence interval. The pipeline does not rely on a downloaded
-data snapshot stored in the repository.
+2015/16 overall confidence interval.
 
-To reuse previously downloaded inputs:
+To reuse a local copy of the publication inputs, run
 
 ```sh
 REFRESH_INPUTS=false scripts/run_publication_pipeline.sh
 ```
 
-This cached mode is not the canonical publication workflow. The same input
-validator runs in either mode and stops before model fitting if the inputs do
-not match the publication configuration.
+Both commands check the source files against the publication checksums before
+model fitting. The individual download scripts remain available for retrieving
+new observations from the original sources.
 
 The sensitivity commands and parameter values are encoded in
 `scripts/run_manuscript_sensitivity_suite.sh`. `R/publication_spec.R` lists the
@@ -108,10 +109,16 @@ permitted later start. The HHS, national ILINet, and national laboratory series
 cover the full week 36--22 window in every included season. The analytic
 endpoint is fixed at MMWR year 2026, week 22.
 
-The state analysis requires all 50 states and the District of Columbia in every
-week. The age-specific input requires all 10 US Department of Health and Human
-Services regions and five reported age groups. National ILINet and national
-WHO/NREVSS records must align on the same weekly grid. Vaccine-effectiveness
+The state prediction grid contains a row for all 50 states and the District of
+Columbia in each included week. State-weeks with missing counts have zero
+fitting weight. In 2025/26, Alaska reported through week 38. Connecticut,
+Hawaii, Oklahoma, Oregon and South Dakota reported through week 39. From week
+40, the New York series covers the state outside New York City. The
+age-specific input requires all 10 US Department of Health and Human
+Services regions and five reported age groups. National ILINet records must
+align by week with laboratory records from the US Influenza Collaborating
+Laboratories System and the National Respiratory and Enteric Virus
+Surveillance System (ICLS/NREVSS). Vaccine-effectiveness
 estimates for the all-age analyses cover 2010/11 through 2018/19 and 2023/24
 through 2025/26. Each age-specific VE pool includes 2010/11 through 2018/19 and
 2023/24. The recent estimates come from the U.S. Flu VE Network: 2023/24
@@ -130,10 +137,14 @@ dates are MMWR weeks 36 through 52 and 1 through 12.
 after input preparation. It writes a generated validation record containing the
 run time, software and platform versions, and MD5 hashes of the raw and
 processed inputs under `outputs/diagnostics/data/`.
+The GAM basis-dimension check uses a fixed seed for its permutations and
+restores the random-number state when it finishes.
 
 ## Inputs, outputs, and provenance
 
-- `data/raw/` and `data/processed/` contain downloaded and normalized inputs.
+- `inputs/publication_2026-12-06.zip` contains the nine public source files for
+  the CID analysis. The runner restores them under `data/` and writes the
+  normalized datasets to `data/processed/`.
 - `models/` contains reusable fitted GAM objects.
 - `outputs/primary/` contains primary tables and final figures.
 - `outputs/primary/final_tables/` contains the national results for Table 1,
@@ -170,16 +181,13 @@ run automatically after the analyses and can also regenerate the supplementary
 artifacts from completed outputs without rerunning simulations. No builder
 compiles the manuscript or supplement.
 
-Downloaded inputs, fitted models, generated outputs, and local working
-materials are intentionally not version-controlled. A fresh clone retains only
-the analysis code, source bibliography, dependency declaration, license, and documentation.
-The pipeline creates its input, model, and output directories when needed.
-Public CDC and Census records can be revised. A future run therefore
-executes the same code on the records served at that time, and its
-numerical results can change if a source changes. The generated validation
-record and per-analysis manifests identify the files used for each run.
+The publication input archive is versioned with the code. Its sources are
+aggregate public surveillance and vaccination records, published estimates and
+Census data. The pipeline creates the fitted models and outputs locally. The
+input validation record and analysis manifests identify the files used in
+each run.
 
-The ILI+ sensitivity multiplies national ILINet ILI by national NREVSS
+The ILI+ sensitivity multiplies national ILINet ILI by national ICLS/NREVSS
 positivity. Its output is a standardized outpatient-burden proxy, not a count
 of laboratory-confirmed visits.
 

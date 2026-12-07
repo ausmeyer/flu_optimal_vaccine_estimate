@@ -1130,7 +1130,7 @@ rebuilt_ili_plus <- prepare_national_ili_plus(
     "data/processed/nrevss_clinical_labs_primary_seasons.csv",
     show_col_types = FALSE
   ) %>%
-    filter_to_primary_seasons("national NREVSS validation data")
+    filter_to_primary_seasons("national ICLS/NREVSS validation data")
 )
 comparison_columns <- c(
   "season", "season_start_year", "mmwr_year", "mmwr_week", "week_start",
@@ -1153,7 +1153,7 @@ if (!isTRUE(all.equal(
 ))) {
   stop(
     "Stored national ILI+ data do not match a fresh join of the current ",
-    "ILINet and NREVSS inputs."
+    "ILINet and ICLS/NREVSS inputs."
   )
 }
 

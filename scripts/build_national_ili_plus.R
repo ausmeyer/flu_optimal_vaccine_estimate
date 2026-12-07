@@ -16,7 +16,7 @@ diagnostic_path <- "outputs/diagnostics/data/national_ili_plus_coverage_by_seaso
 ilinet <- read_csv(ilinet_path, show_col_types = FALSE) %>%
   filter_to_primary_seasons("national ILINet data")
 nrevss <- read_csv(nrevss_path, show_col_types = FALSE) %>%
-  filter_to_primary_seasons("national NREVSS data")
+  filter_to_primary_seasons("national ICLS/NREVSS data")
 
 ili_plus <- prepare_national_ili_plus(ilinet, nrevss)
 if (any(!is.finite(ili_plus$ili_plus_weighted)) ||

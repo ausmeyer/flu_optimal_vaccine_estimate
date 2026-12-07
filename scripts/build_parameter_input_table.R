@@ -86,12 +86,12 @@ add_row(section, "ray_waning", "Primary waning",
   "Odds ratio 1.16 (95\\% CI, 1.13--1.20) per 28 days. $\\beta\\sim N\\{\\log(1.16),s^2\\}$, where\\newline $s=\\dfrac{\\log(1.20)-\\log(1.13)}{2\\Phi^{-1}(0.975)}$.\\newline Fixed endpoint sensitivities use $\\beta=\\log(1.13)$ or $\\log(1.20)$.")
 add_row(section, "polynomial_waning", "Alternative cubic waning curve",
   "For H weeks after full response, let b=H/2: r(H)=[(55-1.37b+0.18b^2-0.03b^3)/55]_0^1. We evaluated the coefficients in two-week units. Division by 55 gives relative retention.",
-  "Spencer et al. adapted the cubic waning coefficients from Ferdinands et al.",
+  "Ferdinands et al. used a 55% starting value in their higher-effectiveness scenario. Spencer et al. adapted this curve.",
   "R/protection_models.R:spencer_relative_ve_retention; R/ve_draws_from_estimates.R:calibrate_initial_ve",
   "spencer2026,ferdinands2020",
   "For $H$ weeks after full response, let $b=H/2$:\\newline $r(H)=\\left[\\dfrac{55-1.37b+0.18b^2-0.03b^3}{55}\\right]_0^1$.\\newline We evaluated the coefficients in two-week units. Division by 55 gives relative retention.")
 delay_categories <- paste0(
-  outcome_distribution$lower_day, "-", outcome_distribution$upper_day, " days: ",
+  outcome_distribution$lower_day, "–", outcome_distribution$upper_day, " days: ",
   format(outcome_distribution$n_observed, big.mark = ",", trim = TRUE),
   collapse = "; "
 )
@@ -124,7 +124,7 @@ parameters <- bind_rows(rows)
 stopifnot(!anyDuplicated(parameters$parameter_id), !anyNA(parameters))
 escape_tex <- function(text) {
   for (symbol in c("%", "&", "_", "#")) text <- gsub(symbol, paste0("\\", symbol), text, fixed = TRUE)
-  text
+  gsub("–", "--", text, fixed = TRUE)
 }
 table_rows <- unlist(lapply(unique(parameters$section), function(section) {
   block <- parameters[parameters$section == section, ]

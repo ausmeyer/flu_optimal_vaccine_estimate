@@ -30,7 +30,7 @@ normalise_nrevss_clinical_labs <- function(x, region_label) {
   required <- c(total_col, pct_col, "year", "week")
   if (any(is.na(required))) {
     stop(
-      "Could not identify required NREVSS clinical lab columns. Available columns: ",
+      "Could not identify required ICLS/NREVSS clinical lab columns. Available columns: ",
       paste(names(x), collapse = ", ")
     )
   }

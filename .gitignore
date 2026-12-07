@@ -1,4 +1,4 @@
-# Version only the reproducible analysis source and its documentation.
+# Version the analysis source, documentation and dated publication inputs.
 /*
 !/.gitignore
 !/LICENSE
@@ -7,6 +7,9 @@
 !/R/
 !/scripts/
 !/references/
+!/inputs/
+/inputs/*
+!/inputs/publication_2026-12-06.zip
 
 # OS / editor files are excluded within source directories too.
 .DS_Store

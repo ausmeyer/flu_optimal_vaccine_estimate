@@ -13,6 +13,7 @@ publication_required_packages <- c(
   "gtable",
   "scales",
   "mgcv",
+  "withr",
   "MASS",
   "digest",
   "httr",

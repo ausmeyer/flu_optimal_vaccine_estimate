@@ -451,7 +451,11 @@ draw_statewise_gam_age_decision_burden <- function(
 }
 
 summarise_gam_basis_check <- function(fit) {
-  checks <- tryCatch(mgcv::k.check(fit), error = function(e) NULL)
+  # Keep the diagnostic permutations reproducible and independent of simulation draws.
+  checks <- tryCatch(
+    withr::with_seed(20261206L, mgcv::k.check(fit)),
+    error = function(e) NULL
+  )
   empty <- tibble(
     global_k_index = NA_real_,
     global_k_check_p_value = NA_real_,

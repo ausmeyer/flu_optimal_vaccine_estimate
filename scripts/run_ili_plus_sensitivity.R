@@ -105,14 +105,14 @@ write_analysis_manifest(
     primary_season_start_years = primary_season_start_years(),
     available_season_start_years = available_seasons,
     burden_scale =
-      "national ILI proportion multiplied by national NREVSS positivity",
+      "national ILI proportion multiplied by national ICLS/NREVSS positivity",
     outcome_interpretation =
       "influenza-specific outpatient-burden proxy; not confirmed visits",
     ili_weighting = ili_weighting,
     nrevss_weighting = "national laboratory-test-volume weighting",
     nrevss_lab_scope = lab_scope,
     observation_sampling =
-      "independent Jeffreys-prior beta draws for ILINet and NREVSS",
+      "independent Jeffreys-prior beta draws for ILINet and ICLS/NREVSS",
     smoothing_spar = 0.65,
     ve_reference_weeks = ve_reference,
     waning_prior = Sys.getenv("WANING_PRIOR", "ray_2019"),

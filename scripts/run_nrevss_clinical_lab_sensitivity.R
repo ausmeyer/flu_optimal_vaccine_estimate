@@ -35,11 +35,11 @@ ve_path <- "data/processed/cdc_ve_estimates.csv"
 dir.create("models", recursive = TRUE, showWarnings = FALSE)
 
 nrevss <- read_csv(nrevss_path, show_col_types = FALSE) %>%
-  filter_to_primary_seasons("NREVSS clinical laboratory data") %>%
+  filter_to_primary_seasons("ICLS/NREVSS clinical laboratory data") %>%
   filter(.data$source_region_type == analysis_region)
 ve_estimates <- read_csv(ve_path, show_col_types = FALSE)
 if (nrow(nrevss) == 0L) {
-  stop("No NREVSS records found for NREVSS_ANALYSIS_REGION=", analysis_region)
+  stop("No ICLS/NREVSS records found for NREVSS_ANALYSIS_REGION=", analysis_region)
 }
 
 if (target_virus != "all") {
@@ -128,4 +128,4 @@ write_analysis_manifest(
 
 print(results$optimal_intervals %>% filter(.data$state == "US"))
 print(results$week_cutoff_probabilities %>% filter(.data$state == "US"))
-message("GAM NREVSS clinical-laboratory sensitivity complete.")
+message("GAM ICLS/NREVSS clinical-laboratory sensitivity complete.")

@@ -18,7 +18,7 @@ prepare_national_ili_plus <- function(ilinet_national, nrevss_national) {
     stop("National ILINet data missing: ", paste(missing_ilinet, collapse = ", "))
   }
   if (length(missing_nrevss) > 0L) {
-    stop("National NREVSS data missing: ", paste(missing_nrevss, collapse = ", "))
+    stop("National ICLS/NREVSS data missing: ", paste(missing_nrevss, collapse = ", "))
   }
 
   key <- c("season", "season_start_year", "mmwr_year", "mmwr_week")
@@ -51,7 +51,7 @@ prepare_national_ili_plus <- function(ilinet_national, nrevss_national) {
     stop("National ILINet data contain duplicate season-week keys.")
   }
   if (anyDuplicated(nrevss[key])) {
-    stop("National NREVSS data contain duplicate season-week keys.")
+    stop("National ICLS/NREVSS data contain duplicate season-week keys.")
   }
 
   joined <- full_join(
@@ -64,7 +64,7 @@ prepare_national_ili_plus <- function(ilinet_national, nrevss_national) {
     filter(is.na(.data$has_ilinet) | is.na(.data$has_nrevss))
   if (nrow(unmatched) > 0L) {
     stop(
-      "ILINet and NREVSS do not align for ", nrow(unmatched),
+      "ILINet and ICLS/NREVSS do not align for ", nrow(unmatched),
       " national season-week rows."
     )
   }
@@ -76,7 +76,7 @@ prepare_national_ili_plus <- function(ilinet_national, nrevss_national) {
     )
   if (nrow(mismatched_dates) > 0L) {
     stop(
-      "ILINet and NREVSS assign different start dates to ",
+      "ILINet and ICLS/NREVSS assign different start dates to ",
       nrow(mismatched_dates), " national season-week rows."
     )
   }

@@ -34,7 +34,7 @@ raw_covers_window <- !is.null(raw) && all(nrevss_regions %in% names(raw)) &&
 
 if (!raw_covers_window) {
   message(
-    "Downloading WHO/NREVSS seasons beginning in: ",
+    "Downloading ICLS/NREVSS seasons beginning in: ",
     paste(download_years, collapse = ", ")
   )
   raw <- setNames(
@@ -99,7 +99,7 @@ clinical <- purrr::imap_dfr(raw, function(region_result, region_label) {
   )
 
 if (nrow(clinical) == 0L) {
-  stop("No WHO/NREVSS clinical or pre-2015 combined lab rows were normalized for the requested seasons.")
+  stop("No ICLS/NREVSS clinical or pre-2015 combined lab rows were normalized for the requested seasons.")
 }
 
 write_csv(clinical, "data/processed/nrevss_clinical_labs_primary_seasons.csv")
@@ -119,4 +119,4 @@ coverage <- clinical %>%
 
 write_csv(coverage, "outputs/diagnostics/data/nrevss_clinical_lab_coverage_by_season.csv")
 print(coverage)
-message("Wrote WHO/NREVSS clinical lab processed file.")
+message("Wrote ICLS/NREVSS clinical lab processed file.")

@@ -1,6 +1,31 @@
 # Canonical publication artifact registry shared by validation and cache pruning.
 # Keep these prefixes synchronized with run_manuscript_sensitivity_suite.sh.
 
+publication_ilinet_date <- "2026-12-06"
+publication_input_archive <- file.path("inputs", paste0("publication_", publication_ilinet_date, ".zip"))
+publication_source_md5 <- c(
+  "data/raw/ilinet_hhs_raw.csv" = "2472e7fa337d4e7f44ebf458bd70e138",
+  "data/raw/ilinet_national_raw.csv" = "52df5ea1b99c564c8901a9718af0cb37",
+  "data/raw/ilinet_state_raw.csv" = "66b3f6f6d6ce688d420e20700a96b1f0",
+  "data/raw/nrevss_who_raw.rds" = "f90783a52b5db595a7067fded0931b44",
+  "data/raw/cdc_ve_raw_tables.rds" = "353da6bd90a80ed5843cfd95ae0719db",
+  "data/raw/influenza_vaccination_coverage.json" = "a17998bb0c951b1ff3f65e4d0e6581d1",
+  "data/raw/influenza_vaccination_coverage_source.json" = "2b9dff9493d25fe9f06035ffd71222e2",
+  "data/processed/state_population.csv" = "41b23d2049571963f153be9fd70bf7ca",
+  "data/processed/us_states_2024_cartographic_boundaries.rds" = "1a98d8e5298db11da6c770b63a4439e0"
+)
+
+check_publication_sources <- function() {
+  paths <- names(publication_source_md5)
+  actual <- unname(tools::md5sum(paths))
+  invalid <- is.na(actual) | actual != unname(publication_source_md5)
+  if (any(invalid)) {
+    stop("Missing or changed publication sources: ", paste(paths[invalid], collapse = ", "),
+         ". Restore them with Rscript scripts/prepare_publication_sources.R --restore.",
+         call. = FALSE)
+  }
+}
+
 publication_ve_pool_coverage <- function() {
   age_groups <- c("6m-8", "9-17", "18-49", "50-64", "65+")
   pool_seasons <- c(

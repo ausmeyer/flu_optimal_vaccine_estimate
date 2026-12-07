@@ -60,7 +60,7 @@ table_lines <- c(
   "\\renewcommand{\\arraystretch}{1.25}",
   "\\begin{tabular}{@{}lccccccc@{}}",
   "\\toprule",
-  "Season & All ages & \\shortstack{6 months--8\\\\years} & \\shortstack{9--17\\\\years} & \\shortstack{18--49\\\\years} & \\shortstack{50--64\\\\years} & \\shortstack{$\\geq$65\\\\years} & Source \\\\",
+  "Season & All ages & \\shortstack{6 months to\\\\8 years} & \\shortstack{9--17\\\\years} & \\shortstack{18--49\\\\years} & \\shortstack{50--64\\\\years} & \\shortstack{$\\geq$65\\\\years} & Source \\\\",
   "\\midrule",
   rows,
   "\\bottomrule",

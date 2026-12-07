@@ -11,6 +11,7 @@ suppressPackageStartupMessages({
 
 source("R/package_requirements.R")
 source("R/publication_spec.R")
+check_publication_sources()
 
 expected_primary_seasons <- c(2010:2018, 2023:2025)
 expected_excluded_seasons <- 2019:2022
@@ -210,7 +211,7 @@ nrevss_data <- read_publication_csv(
     common_surveillance_columns, "source_region_type", "source_region",
     "positive_tests", "total_tests", "nrevss_lab_series"
   ),
-  "WHO/NREVSS input"
+  "ICLS/NREVSS input"
 )
 
 state_weeks <- validate_surveillance_scope(
@@ -362,10 +363,10 @@ if (nrow(national_duplicates) > 0L ||
 national_nrevss <- nrevss_data %>%
   filter(.data$source_region_type == "national")
 if (nrow(national_nrevss) == 0L) {
-  stop("WHO/NREVSS input does not contain the required national series.", call. = FALSE)
+  stop("ICLS/NREVSS input does not contain the required national series.", call. = FALSE)
 }
-nrevss_weeks <- validate_surveillance_scope(national_nrevss, "National WHO/NREVSS input")
-assert_same_week_grid(nrevss_weeks, national_weeks, "National WHO/NREVSS input")
+nrevss_weeks <- validate_surveillance_scope(national_nrevss, "National ICLS/NREVSS input")
+assert_same_week_grid(nrevss_weeks, national_weeks, "National ICLS/NREVSS input")
 nrevss_duplicates <- national_nrevss %>%
   count(.data$season_start_year, .data$mmwr_year, .data$mmwr_week) %>%
   filter(.data$n != 1L)
@@ -375,7 +376,7 @@ if (nrow(nrevss_duplicates) > 0L ||
     any(national_nrevss$positive_tests < 0) ||
     any(national_nrevss$total_tests <= 0) ||
     any(national_nrevss$positive_tests > national_nrevss$total_tests)) {
-  stop("National WHO/NREVSS has duplicate weeks or invalid laboratory counts.", call. = FALSE)
+  stop("National ICLS/NREVSS has duplicate weeks or invalid laboratory counts.", call. = FALSE)
 }
 
 clinical_coverage <- national_nrevss %>%
@@ -390,7 +391,7 @@ clinical_coverage <- national_nrevss %>%
 assert_exact_set(
   clinical_coverage$season_start_year,
   expected_clinical_only_seasons,
-  "Complete clinical-laboratory-only WHO/NREVSS seasons"
+  "Complete clinical-laboratory-only ICLS/NREVSS seasons"
 )
 
 population <- read_publication_csv(
@@ -554,6 +555,7 @@ validation_record <- list(
     )
   ),
   constraints = list(
+    ilinet_extract_date = publication_ilinet_date,
     primary_season_start_years = expected_primary_seasons,
     excluded_season_start_years = expected_excluded_seasons,
     burden_window = "MMWR weeks 36 through 22, inclusive",
@@ -587,6 +589,6 @@ write_json(
 
 message(
   "Publication inputs validated: 12 seasons, MMWR weeks 36-22, ",
-  "51 jurisdictions, endpoint 2026 week 22, and aligned national NREVSS coverage."
+  "51 jurisdictions, endpoint 2026 week 22, and aligned national ICLS/NREVSS coverage."
 )
 message("Wrote ", validation_path)

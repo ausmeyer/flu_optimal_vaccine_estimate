@@ -221,6 +221,16 @@ state_models <- fit_statewise_latent_gams(
   global_k = 8,
   season_k = 5
 )
+set.seed(104)
+seed_before_check <- .Random.seed
+basis_check <- summarise_gam_basis_check(state_models[[1]]$fit)
+stopifnot(
+  is.finite(basis_check$global_k_check_p_value),
+  identical(.Random.seed, seed_before_check)
+)
+set.seed(105)
+stopifnot(identical(basis_check, summarise_gam_basis_check(state_models[[1]]$fit)))
+
 all_age_burden <- draw_statewise_gam_decision_burden(
   state_models,
   state_population = small_population,

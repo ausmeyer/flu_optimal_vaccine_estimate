@@ -106,7 +106,7 @@ week_axis <- function(week) {
   )
 }
 
-axis_break_weeks <- c(36L, 40L, 44L, 48L, 52L, 4L, 8L, 12L, 16L, 20L)
+axis_break_weeks <- c(36L, 44L, 52L, 8L, 16L, 22L)
 decision_break_weeks <- c(36L, 40L, 44L, 48L, 52L, 4L, 8L, 12L)
 
 scale_x_flu_season <- function(decision_window = FALSE) {
@@ -296,15 +296,20 @@ national_curves <- national_curves %>%
 
 peak_timing <- fitted_state_curves %>%
   group_by(.data$state, .data$season) %>%
+  mutate(observed_after_september = any(
+    is.finite(.data$observed_ili) & !(.data$mmwr_week %in% 36:39)
+  )) %>%
   slice_max(.data$fitted_ili, n = 1L, with_ties = FALSE) %>%
   ungroup() %>%
   left_join(state_positions, by = "state") %>%
   mutate(
     season = factor(.data$season, levels = season_levels),
-    season_x = match(.data$season, season_levels)
+    season_x = match(.data$season, season_levels),
+    displayed_peak = if_else(.data$observed_after_september, .data$week_axis, NA_real_)
   )
 
-timing_colors <- c("#2A4D69", "#4B86B4", "#8CB8CF", "#DDD6B5", "#D79B5B", "#A44A3F")
+# Progressively lighter colors preserve the order of weeks in grayscale.
+timing_colors <- c("#18334C", "#3D5975", "#637787", "#938693", "#CB9C99", "#F5C7BD")
 peak_timing_scale_weeks <- c(40L, 44L, 48L, 52L, 4L, 8L, 12L)
 peak_timing_scale_limits <- week_axis(c(40L, 12L))
 peak_timing_scale_breaks <- week_axis(peak_timing_scale_weeks)
@@ -336,13 +341,14 @@ p1_curves <- ggplot(
     expand = expansion(mult = c(0, 0.05))
   ) +
   labs(x = "MMWR week", y = "ILI visits (%)", tag = "A") +
-  ggplot2::theme_light(base_family = "Helvetica", base_size = 8.4) +
+  ggplot2::theme_light(base_family = "Helvetica", base_size = 10.2) +
   theme(
     text = element_text(color = palette$ink),
     axis.text = element_text(color = palette$ink),
     axis.text.x = element_text(angle = 0, vjust = 0.5),
     axis.title = element_text(face = "plain"),
     panel.spacing = grid::unit(7, "pt"),
+    panel.spacing.x = grid::unit(13, "pt"),
     strip.background = element_blank(),
     strip.text = element_text(face = "bold", color = palette$ink),
     plot.tag = element_text(face = "bold", size = rel(1.15)),
@@ -359,32 +365,38 @@ p1_curves <- ggplot(
 
 p1_timing_heatmap <- ggplot(
   peak_timing,
-  aes(x = .data$season_x, y = .data$state_y, fill = .data$week_axis)
+  aes(x = .data$season_x, y = .data$state_y, fill = .data$displayed_peak)
 ) +
   geom_tile(color = "white", linewidth = 0.12, width = 1, height = 1) +
+  geom_segment(
+    data = filter(peak_timing, !.data$observed_after_september),
+    aes(x = .data$season_x - 0.38, xend = .data$season_x + 0.38,
+        y = .data$state_y - 0.37, yend = .data$state_y + 0.37),
+    inherit.aes = FALSE, color = palette$ink, linewidth = 0.28
+  ) +
   geom_text(
     data = state_positions,
     aes(x = 0.20, y = .data$state_y, label = .data$state),
     inherit.aes = FALSE,
     hjust = 1,
-    size = 5.8 / ggplot2::.pt,
+    size = 8.8 / ggplot2::.pt,
     family = "Helvetica",
     color = palette$ink
   ) +
   geom_text(
     data = region_positions,
-    aes(x = -3.45, y = .data$region_y, label = .data$hhs_region),
+    aes(x = -5.9, y = .data$region_y, label = .data$hhs_region),
     inherit.aes = FALSE,
     hjust = 0.5,
     fontface = "bold",
-    size = 5.8 / ggplot2::.pt,
+    size = 8.4 / ggplot2::.pt,
     family = "Helvetica",
     color = palette$ink
   ) +
   geom_rect(
     data = region_separator_data,
     aes(
-      xmin = -4.5,
+      xmin = -7.3,
       xmax = 12.5,
       ymin = .data$separator_y - 0.09,
       ymax = .data$separator_y + 0.09
@@ -404,6 +416,7 @@ p1_timing_heatmap <- ggplot(
     breaks = peak_timing_scale_breaks,
     labels = peak_timing_scale_weeks,
     oob = scales::squish,
+    na.value = "#E8E8E8",
     name = "Peak week",
     guide = guide_colorbar(
       barwidth = grid::unit(40, "mm"),
@@ -415,20 +428,22 @@ p1_timing_heatmap <- ggplot(
   scale_x_continuous(
     breaks = seq_along(season_levels),
     labels = season_levels,
-    limits = c(-4.5, 12.5),
+    limits = c(-7.3, 12.5),
     expand = expansion(add = 0)
   ) +
   scale_y_continuous(
     limits = c(0.5, 51.5),
     expand = expansion(add = 0)
   ) +
-  labs(x = "Season", y = NULL, tag = "B") +
-  theme_manuscript(base_size = 7.1) +
+  labs(x = "Season", y = NULL, tag = "B",
+       caption = "Slashed cells have observations only in September.") +
+  theme_manuscript(base_size = 10) +
   theme(
     axis.text.x = element_text(angle = 90, hjust = 1, vjust = 0.5),
     axis.text.y = element_blank(),
     axis.ticks.y = element_blank(),
     axis.title.x = element_text(hjust = 0.65),
+    plot.caption = element_text(size = 8.4, hjust = 1),
     panel.grid = element_blank(),
     panel.grid.major.x = element_blank(),
     panel.grid.major.y = element_blank(),
@@ -441,7 +456,7 @@ p1_timing_heatmap <- ggplot(
 
 figure_1 <- free(p1_curves, side = "t") +
   free(p1_timing_heatmap, side = "t") +
-  plot_layout(widths = c(1.75, 1), guides = "keep")
+  plot_layout(widths = c(1.48, 1), guides = "keep")
 figure_1 <- figure_1 & panel_tag_theme(11.0)
 
 save_pdf(figure_1, staged_pdf_paths[[1]], width = 11.0, height = 8.7)
@@ -540,7 +555,7 @@ regret_panel <- function(age, show_x_title = TRUE, show_y_title = TRUE) {
       y = Inf,
       label = "ACIP timing\nrecommendation",
       vjust = 1.1,
-      size = 2.1,
+      size = 2.8,
       lineheight = 0.9,
       family = "Helvetica",
       color = "#666666"
@@ -553,7 +568,7 @@ regret_panel <- function(age, show_x_title = TRUE, show_y_title = TRUE) {
       label.padding = grid::unit(1.2, "pt"),
       fill = scales::alpha("white", 0.85),
       color = palette$ink,
-      size = 2.5,
+      size = 2.9,
       family = "Helvetica"
     ) +
     scale_x_flu_season(decision_window = TRUE) +
@@ -574,7 +589,7 @@ regret_panel <- function(age, show_x_title = TRUE, show_y_title = TRUE) {
       },
       title = title
     ) +
-    ggplot2::theme_light(base_family = "Helvetica", base_size = 8.5) +
+    ggplot2::theme_light(base_family = "Helvetica", base_size = 10.2) +
     theme(
       text = element_text(color = palette$ink),
       axis.text = element_text(color = palette$ink),
@@ -636,9 +651,9 @@ state_timing <- regret_data %>%
     age_x = match(.data$age_label, levels(age_files$age_label)),
     regret_minimizing_week_axis = week_axis(.data$regret_minimizing_week),
     text_color = if_else(
-      .data$regret_minimizing_week <= 45L,
+      .data$regret_minimizing_week <= 44L,
       "white",
-      palette$ink
+      "black"
     )
   )
 
@@ -673,7 +688,7 @@ p3_timing_heatmap <- ggplot(
     aes(x = 0.20, y = .data$state_y, label = .data$state),
     inherit.aes = FALSE,
     hjust = 1,
-    size = 6.2 / ggplot2::.pt,
+    size = 8.8 / ggplot2::.pt,
     family = "Helvetica",
     color = palette$ink
   ) +
@@ -683,7 +698,7 @@ p3_timing_heatmap <- ggplot(
     inherit.aes = FALSE,
     hjust = 0.5,
     fontface = "bold",
-    size = 6 / ggplot2::.pt,
+    size = 8.4 / ggplot2::.pt,
     family = "Helvetica",
     color = palette$ink
   ) +
@@ -706,7 +721,7 @@ p3_timing_heatmap <- ggplot(
   ) +
   geom_text(
     aes(label = .data$regret_minimizing_week, color = .data$text_color),
-    size = 1.95,
+    size = 3.05,
     family = "Helvetica"
   ) +
   scale_fill_gradientn(
@@ -736,9 +751,9 @@ p3_timing_heatmap <- ggplot(
     expand = expansion(add = 0)
   ) +
   labs(x = NULL, y = NULL, tag = "A") +
-  theme_manuscript(base_size = 7.5) +
+  theme_manuscript(base_size = 10) +
   theme(
-    axis.text.x = element_text(angle = 90, hjust = 0, vjust = 0.5, size = 7),
+    axis.text.x = element_text(angle = 90, hjust = 0, vjust = 0.5, size = 8.8),
     axis.text.y = element_blank(),
     axis.ticks.y = element_blank(),
     panel.grid = element_blank(),
@@ -827,7 +842,7 @@ p3_probabilities <- ggplot(
       color = .data$label_color
     ),
     position = cutoff_dodge,
-    size = 2.35,
+    size = 3.05,
     family = "Helvetica",
     show.legend = FALSE
   ) +
@@ -840,9 +855,9 @@ p3_probabilities <- ggplot(
     expand = expansion(mult = c(0.01, 0.01))
   ) +
   labs(x = "Probability the optimal week had occurred", y = NULL, tag = "B") +
-  theme_manuscript(base_size = 8.5) +
+  theme_manuscript(base_size = 10.2) +
   theme(
-    axis.text.y = element_text(size = 8),
+    axis.text.y = element_text(size = 9),
     panel.grid.major.x = element_line(color = "#E6E6E6", linewidth = 0.25),
     panel.grid.major.y = element_blank(),
     legend.position = "top",

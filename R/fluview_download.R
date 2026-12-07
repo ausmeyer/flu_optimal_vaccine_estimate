@@ -385,7 +385,7 @@ fluview_download_who_nrevss <- function(
   region <- match.arg(tolower(region), names(.fluview_region_map))
   metadata <- fluview_get_metadata()
   parameters <- fluview_download_parameters("WHO_NREVSS", region, years, metadata)
-  tables <- fluview_download_csvs(parameters, paste0("WHO/NREVSS ", region))
+  tables <- fluview_download_csvs(parameters, paste0("ICLS/NREVSS ", region))
 
   output_names <- sub(
     "who_nrevss_",
@@ -393,7 +393,7 @@ fluview_download_who_nrevss <- function(
     tools::file_path_sans_ext(tolower(names(tables)))
   )
   if (anyDuplicated(output_names)) {
-    stop("CDC FluView WHO/NREVSS response produced duplicate table names.", call. = FALSE)
+    stop("CDC FluView ICLS/NREVSS response produced duplicate table names.", call. = FALSE)
   }
   names(tables) <- output_names
 
@@ -404,14 +404,14 @@ fluview_download_who_nrevss <- function(
     fluview_assert_columns(
       data,
       c("region_type", "region"),
-      paste0("CDC FluView WHO/NREVSS table ", table_name)
+      paste0("CDC FluView ICLS/NREVSS table ", table_name)
     )
     if (all(c("year", "week") %in% names(data))) {
       data$year <- suppressWarnings(as.numeric(data$year))
       data$week <- suppressWarnings(as.numeric(data$week))
       fluview_validate_week_columns(
         data,
-        paste0("CDC FluView WHO/NREVSS table ", table_name)
+        paste0("CDC FluView ICLS/NREVSS table ", table_name)
       )
       data$wk_date <- suppressWarnings(
         fluview_mmwr_week_to_date(data$year, data$week)
@@ -429,7 +429,7 @@ fluview_download_who_nrevss <- function(
 
   if (!any(grepl("(clinical_labs|combined_prior_to_2015_16)$", names(tables)))) {
     stop(
-      "CDC FluView WHO/NREVSS response did not include a clinical-laboratory table.",
+      "CDC FluView ICLS/NREVSS response did not include a clinical-laboratory table.",
       call. = FALSE
     )
   }
